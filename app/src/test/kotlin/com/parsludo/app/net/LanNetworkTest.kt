@@ -101,8 +101,11 @@ class LanNetworkTest {
 
             waitFor(4000) { lobbySizes.isNotEmpty() && lobbySizes.last() == 3 }
             assertEquals("host plus two guests", 3, lobbySizes.last())
-            assertNotNull(aColor)
-            assertNotNull(bColor)
+            // The welcome packet travels on the guest socket, so give both
+            // read loops a moment instead of assuming they finished first.
+            waitFor(3000) { aColor != null && bColor != null }
+            assertNotNull("guest A was not seated", aColor)
+            assertNotNull("guest B was not seated", bColor)
             assertTrue("each guest gets its own colour", aColor != bColor)
 
             var fullError: LanError? = null
