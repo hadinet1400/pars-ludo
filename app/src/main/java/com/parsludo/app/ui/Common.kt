@@ -42,13 +42,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun FeltBackground(content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Palette.Felt, Palette.FeltDeep)))
-    ) {
-        content()
-    }
+    WoodBackground(content = content)
 }
 
 @Composable

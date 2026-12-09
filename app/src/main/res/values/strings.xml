@@ -34,6 +34,8 @@
     <string name="game_your_turn">نوبت توست</string>
     <string name="game_home_count">%1$d از %2$d</string>
     <string name="game_menu">منو</string>
+    <string name="game_online">بازی وای‌فای</string>
+    <string name="game_online_you">وای‌فای · %1$s</string>
     <string name="game_round">دور %1$s</string>
     <string name="game_exit_title">خروج از بازی</string>
     <string name="game_exit_message">بازی ذخیره می‌شود تا بعداً ادامه بدهی.</string>
@@ -70,4 +72,74 @@
     <string name="back">بازگشت</string>
     <string name="close">بستن</string>
     <string name="saved_game_restored">بازی ذخیره‌شده ادامه یافت</string>
+
+    <string name="menu_title">منچ پارس</string>
+    <string name="menu_lan">بازی با دوستان (وای‌فای)</string>
+    <string name="menu_lan_hint">با هات‌اسپات گوشی، بدون اینترنت و بدون هزینه، چهار گوشی کنار هم بازی می‌کنند.</string>
+
+    <string name="lan_title">بازی با دوستان</string>
+    <string name="lan_offline_title">همه در یک وای‌فای</string>
+    <string name="lan_offline_sub">بدون اینترنت، بدون سرور، بدون هزینه</string>
+    <string name="lan_name">اسم تو</string>
+    <string name="lan_no_internet">هیچ اینترنتی لازم نیست؛ گوشی‌ها فقط از طریق وای‌فای یا هات‌اسپات به هم وصل می‌شوند.</string>
+    <string name="lan_host">میزبان شو (هات‌اسپات)</string>
+    <string name="lan_join">به بازی بپیوند</string>
+    <string name="lan_host_hint">یکی از گوشی‌ها هات‌اسپات را روشن می‌کند و بقیه به آن وصل می‌شوند؛ بازی خودش میز را پیدا می‌کند.</string>
+
+    <string name="lan_host_title">میزبانی بازی</string>
+    <string name="lan_host_sub">تو میزبان و صاحب میز هستی</string>
+    <string name="lan_room_default">میز من</string>
+    <string name="lan_room_settings">تنظیمات میز</string>
+    <string name="lan_room_name">اسم میز</string>
+    <string name="lan_seats">تعداد جایگاه</string>
+    <string name="lan_pin_enabled">رمز میز</string>
+    <string name="lan_pin_hint">فقط کسانی که رمز را دارند داخل می‌آیند</string>
+    <string name="lan_bots_fill">پر کردن جای خالی با ربات</string>
+    <string name="lan_bots_fill_hint">اگر بازیکن کم آمد، ربات جای بقیه را پر می‌کند</string>
+    <string name="lan_create_room">ساخت میز</string>
+    <string name="lan_hotspot_on">هات‌اسپات روشن است</string>
+    <string name="lan_hotspot_title">روشن کردن هات‌اسپات</string>
+    <string name="lan_hotspot_body">برای اینکه بقیه به میز تو وصل شوند، هات‌اسپات گوشی را روشن کن و یک رمز بگذار. بعد بقیه در بخش «به بازی بپیوند» میز را پیدا می‌کنند.</string>
+    <string name="lan_open_settings">تنظیمات هات‌اسپات</string>
+    <string name="lan_address_unknown">آدرس شبکه پیدا نشد؛ هات‌اسپات را روشن کن</string>
+    <string name="lan_pin_label">رمز میز</string>
+    <string name="lan_pin_share">این رمز را به دوستانت بده تا وارد میز شوند.</string>
+    <string name="lan_joined">%1$s به میز پیوست</string>
+    <string name="lan_close">بستن</string>
+    <string name="lan_devices_title">دستگاه‌های متصل به هات‌اسپات</string>
+    <string name="lan_devices_body">این گوشی‌ها به وای‌فای تو وصل شده‌اند. حالا بازی را باز کنند و «به بازی بپیوند» را بزنند.</string>
+    <string name="lan_players">بازیکنان</string>
+    <string name="lan_waiting_seat">جای خالی — منتظر بازیکن</string>
+    <string name="lan_badge_host">میزبان</string>
+    <string name="lan_badge_bot">ربات</string>
+    <string name="lan_badge_guest">مهمان</string>
+    <string name="lan_start">شروع بازی</string>
+    <string name="lan_waiting_players">منتظر بازیکن دوم…</string>
+    <string name="lan_stop">بستن میز</string>
+    <string name="lan_cancel">انصراف</string>
+
+    <string name="lan_join_title">پیوستن به بازی</string>
+    <string name="lan_nearby">میزهای نزدیک</string>
+    <string name="lan_nearby_sub">گوشی‌های همین وای‌فای</string>
+    <string name="lan_scanning">در حال جست‌وجوی میز…</string>
+    <string name="lan_connecting">در حال اتصال…</string>
+    <string name="lan_manual_title">اتصال دستی</string>
+    <string name="lan_manual_body">اگر میز خودکار پیدا نشد، آدرس میزبان را وارد کن (میزبان آن را در صفحهٔ میزبانی می‌بیند).</string>
+    <string name="lan_manual_ip">آدرس میزبان، مثلاً 192.168.43.1</string>
+    <string name="lan_connect">اتصال</string>
+    <string name="lan_rescan">جست‌وجوی دوباره</string>
+    <string name="lan_pin_dialog_title">رمز میز</string>
+    <string name="lan_pin_dialog_body">رمز چهاررقمی را از میزبان بپرس.</string>
+    <string name="lan_join_room">ورود به میز</string>
+    <string name="lan_error_title">اتصال برقرار نشد</string>
+    <string name="lan_error_full">میز پر است. یک میز دیگر انتخاب کن.</string>
+    <string name="lan_error_pin">رمز میز درست نیست.</string>
+    <string name="lan_error_version">نسخهٔ بازی روی دو گوشی یکی نیست.</string>
+    <string name="lan_error_started">بازی شروع شده؛ نمی‌شود وسطش وارد شد.</string>
+    <string name="lan_error_name">اسم بازیکن معتبر نیست.</string>
+    <string name="lan_error_connect">اتصال به میز برقرار نشد. مطمئن شو هر دو گوشی به یک وای‌فای وصل‌اند.</string>
+    <string name="lan_error_lost">ارتباط با میزبان قطع شد.</string>
+    <string name="lan_error_server">میز بسته شد.</string>
+    <string name="lan_waiting_host">به میز وصل شدی؛ منتظر شروع بازی توسط میزبان بمان.</string>
+
 </resources>

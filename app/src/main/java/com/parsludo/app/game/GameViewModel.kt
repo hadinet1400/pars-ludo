@@ -11,6 +11,8 @@ import com.parsludo.app.R
 import com.parsludo.app.audio.Sfx
 import com.parsludo.app.audio.SoundFx
 import com.parsludo.app.data.Prefs
+import com.parsludo.app.net.LanClient
+import com.parsludo.app.net.LanServer
 import com.parsludo.core.Board
 import com.parsludo.core.Bot
 import com.parsludo.core.BotLevel
@@ -51,6 +53,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var botJob: Job? = null
     private var animationToken = 0L
     private var noticeToken = 0L
+
+    private var lanServer: LanServer? = null
+    private var lanClient: LanClient? = null
+    private var onlineEngine: GameEngine? = null
+
+    /** Called when an online game is left, so the lobby can release its sockets. */
+    var onLeaveOnline: (() -> Unit)? = null
 
     init {
         sound.enabled = prefs.settings.sound
@@ -135,6 +144,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun roll() {
         if (_ui.value.animation != null) return
+        if (_ui.value.online) {
+            if (!_ui.value.currentIsHuman) return
+            val server = lanServer
+            if (server != null) server.hostRoll() else lanClient?.sendRoll()
+            return
+        }
         rollInternal()
         maybeStartBotLoop()
     }
@@ -165,6 +180,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (state.animation != null) return
         // Only the seat that is on turn may move, and only while it is human.
         if (!state.currentIsHuman) return
+        if (state.online) {
+            if (state.moves.none { it.pieceId == pieceId }) return
+            val server = lanServer
+            if (server != null) server.hostMove(pieceId) else lanClient?.sendMove(pieceId)
+            return
+        }
         val move = state.moves.firstOrNull { it.pieceId == pieceId } ?: return
         playMove(move)
     }
@@ -251,6 +272,123 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ------------------------------------------------------------------- online
+
+    /** Host side: this phone owns the engine, so it also drives the bots. */
+    fun attachOnlineServer(server: LanServer, myColor: PlayerColor) {
+        botJob?.cancel()
+        lanServer = server
+        lanClient = null
+        onlineEngine = GameEngine(RuleSet.IRANIAN, SeededDice())
+    }
+
+    /** Guest side: the host is authoritative, this phone only renders. */
+    fun attachOnlineClient(client: LanClient, myColor: PlayerColor) {
+        botJob?.cancel()
+        lanClient = client
+        lanServer = null
+        onlineEngine = GameEngine(RuleSet.IRANIAN, SeededDice())
+    }
+
+    fun enterOnlineGame(state: GameState, myColor: PlayerColor) {
+        val localEngine = onlineEngine ?: GameEngine(RuleSet.IRANIAN, SeededDice()).also { onlineEngine = it }
+        botJob?.cancel()
+        _ui.update {
+            it.copy(
+                screen = Screen.GAME,
+                game = state,
+                moves = localEngine.legalMoves(state),
+                config = GameConfig(
+                    state.seats.map { color -> SeatConfig(color, isBot = false) },
+                    BotLevel.MEDIUM
+                ),
+                animation = null,
+                botThinking = false,
+                showExitDialog = false,
+                online = true,
+                myColor = myColor
+            )
+        }
+    }
+
+    /**
+     * Applies a state that arrived over the network. The piece that advanced is
+     * animated from its old cell so remote moves look exactly like local ones.
+     */
+    fun applyOnlineState(state: GameState, myColor: PlayerColor) {
+        val localEngine = onlineEngine ?: GameEngine(RuleSet.IRANIAN, SeededDice()).also { onlineEngine = it }
+        val previous = _ui.value.game
+        val token = ++animationToken
+        var animation: MoveAnimation? = null
+
+        if (previous != null && previous.pieces.size == state.pieces.size) {
+            val moved = state.pieces.firstOrNull { piece ->
+                val old = previous.piece(piece.id)
+                piece.progress > old.progress && !old.isInYard && piece.progress - old.progress <= 12
+            }
+            if (moved != null) {
+                val from = previous.piece(moved.id).progress
+                val cells = (from..moved.progress).map { Board.cellOf(moved.color, it, moved.slot) }
+                animation = MoveAnimation(token, moved.id, moved.color, cells, 320)
+            }
+            val captured = state.pieces.any { piece ->
+                previous.piece(piece.id).progress >= 0 && piece.isInYard
+            }
+            if (captured) {
+                sound.play(Sfx.CAPTURE)
+                vibrate(28)
+            } else if (moved != null && moved.isHome) {
+                sound.play(Sfx.HOME)
+            } else if (moved != null) {
+                sound.play(Sfx.STEP)
+            }
+            if (state.dice != previous.dice) sound.play(Sfx.ROLL)
+            if (state.phase == Phase.GAME_OVER && previous.phase != Phase.GAME_OVER) sound.play(Sfx.WIN)
+        }
+
+        _ui.update {
+            it.copy(
+                game = state,
+                moves = localEngine.legalMoves(state),
+                animation = animation,
+                online = true,
+                myColor = myColor,
+                botThinking = false
+            )
+        }
+
+        val playing = animation
+        if (playing != null) {
+            viewModelScope.launch {
+                delay(playing.durationMs.toLong() + 260)
+                if (_ui.value.animation?.token == playing.token) {
+                    _ui.update { current -> current.copy(animation = null) }
+                }
+            }
+        }
+    }
+
+    private fun detachOnline() {
+        lanServer?.stop()
+        lanClient?.close()
+        lanServer = null
+        lanClient = null
+        onlineEngine = null
+        _ui.update {
+            it.copy(
+                online = false,
+                myColor = null,
+                game = null,
+                moves = emptyList(),
+                config = null,
+                animation = null,
+                botThinking = false,
+                showExitDialog = false,
+                screen = Screen.MENU
+            )
+        }
+    }
+
     // ---------------------------------------------------------------- save / load
 
     private fun persist(state: GameState) {
@@ -299,6 +437,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun leaveGame() {
         botJob?.cancel()
+        if (_ui.value.online) {
+            val callback = onLeaveOnline
+            detachOnline()
+            callback?.invoke()
+            return
+        }
         val state = _ui.value.game
         if (state != null && state.phase != Phase.GAME_OVER) persist(state)
         _ui.update {
@@ -315,6 +459,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun restart() {
+        if (_ui.value.online) {
+            leaveGame()
+            return
+        }
         val config = _ui.value.config ?: return
         launchGame(config)
     }

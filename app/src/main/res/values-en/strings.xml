@@ -34,6 +34,8 @@
     <string name="game_your_turn">Your turn</string>
     <string name="game_home_count">%1$d of %2$d</string>
     <string name="game_menu">Menu</string>
+    <string name="game_online">Wi-Fi game</string>
+    <string name="game_online_you">Wi-Fi · %1$s</string>
     <string name="game_round">Round %1$s</string>
     <string name="game_exit_title">Leave game</string>
     <string name="game_exit_message">The game is saved so you can continue later.</string>
@@ -70,4 +72,74 @@
     <string name="back">Back</string>
     <string name="close">Close</string>
     <string name="saved_game_restored">Saved game resumed</string>
+
+    <string name="menu_title">Pars Ludo</string>
+    <string name="menu_lan">Play with friends (Wi-Fi)</string>
+    <string name="menu_lan_hint">Four phones next to each other over a hotspot: no internet, no cost.</string>
+
+    <string name="lan_title">Play with friends</string>
+    <string name="lan_offline_title">Everyone on one Wi-Fi</string>
+    <string name="lan_offline_sub">No internet, no server, no cost</string>
+    <string name="lan_name">Your name</string>
+    <string name="lan_no_internet">No internet needed; phones only talk over Wi-Fi or a hotspot.</string>
+    <string name="lan_host">Host a table (hotspot)</string>
+    <string name="lan_join">Join a game</string>
+    <string name="lan_host_hint">One phone turns on its hotspot, the others join it, and the game finds the table by itself.</string>
+
+    <string name="lan_host_title">Hosting</string>
+    <string name="lan_host_sub">You own this table</string>
+    <string name="lan_room_default">My table</string>
+    <string name="lan_room_settings">Table settings</string>
+    <string name="lan_room_name">Table name</string>
+    <string name="lan_seats">Seats</string>
+    <string name="lan_pin_enabled">Table PIN</string>
+    <string name="lan_pin_hint">Only people with the PIN can join</string>
+    <string name="lan_bots_fill">Fill empty seats with bots</string>
+    <string name="lan_bots_fill_hint">Bots take the seats nobody claimed</string>
+    <string name="lan_create_room">Create table</string>
+    <string name="lan_hotspot_on">Hotspot is on</string>
+    <string name="lan_hotspot_title">Turning on the hotspot</string>
+    <string name="lan_hotspot_body">Turn on the phone hotspot and set a password, so nobody else joins your network. Then friends open the app and pick Join a game.</string>
+    <string name="lan_open_settings">Hotspot settings</string>
+    <string name="lan_address_unknown">No network address yet; turn the hotspot on</string>
+    <string name="lan_pin_label">Table PIN</string>
+    <string name="lan_pin_share">Share this PIN with your friends.</string>
+    <string name="lan_joined">%1$s joined the table</string>
+    <string name="lan_close">Close</string>
+    <string name="lan_devices_title">Devices on your hotspot</string>
+    <string name="lan_devices_body">These phones are on your Wi-Fi. Ask them to open the game and tap Join a game.</string>
+    <string name="lan_players">Players</string>
+    <string name="lan_waiting_seat">Empty seat</string>
+    <string name="lan_badge_host">Host</string>
+    <string name="lan_badge_bot">Bot</string>
+    <string name="lan_badge_guest">Guest</string>
+    <string name="lan_start">Start game</string>
+    <string name="lan_waiting_players">Waiting for a second player…</string>
+    <string name="lan_stop">Close table</string>
+    <string name="lan_cancel">Cancel</string>
+
+    <string name="lan_join_title">Join a game</string>
+    <string name="lan_nearby">Nearby tables</string>
+    <string name="lan_nearby_sub">Phones on this Wi-Fi</string>
+    <string name="lan_scanning">Looking for tables…</string>
+    <string name="lan_connecting">Connecting…</string>
+    <string name="lan_manual_title">Connect manually</string>
+    <string name="lan_manual_body">If the table is not found, type the host address shown on the host phone.</string>
+    <string name="lan_manual_ip">Host address, e.g. 192.168.43.1</string>
+    <string name="lan_connect">Connect</string>
+    <string name="lan_rescan">Scan again</string>
+    <string name="lan_pin_dialog_title">Table PIN</string>
+    <string name="lan_pin_dialog_body">Ask the host for the four digit PIN.</string>
+    <string name="lan_join_room">Join</string>
+    <string name="lan_error_title">Could not connect</string>
+    <string name="lan_error_full">This table is full.</string>
+    <string name="lan_error_pin">Wrong table PIN.</string>
+    <string name="lan_error_version">Both phones must run the same game version.</string>
+    <string name="lan_error_started">The game already started.</string>
+    <string name="lan_error_name">That player name is not valid.</string>
+    <string name="lan_error_connect">Could not reach the table. Make sure both phones are on the same Wi-Fi.</string>
+    <string name="lan_error_lost">Lost connection to the host.</string>
+    <string name="lan_error_server">The table was closed.</string>
+    <string name="lan_waiting_host">You are in. Wait for the host to start the game.</string>
+
 </resources>

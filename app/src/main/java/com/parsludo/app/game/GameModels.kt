@@ -7,7 +7,7 @@ import com.parsludo.core.GameState
 import com.parsludo.core.Move
 import com.parsludo.core.PlayerColor
 
-enum class Screen { MENU, SETUP, GAME, SETTINGS, ABOUT }
+enum class Screen { MENU, SETUP, GAME, SETTINGS, ABOUT, LAN_HOME, LAN_HOST, LAN_JOIN }
 
 data class SeatConfig(val color: PlayerColor, val isBot: Boolean)
 
@@ -37,14 +37,20 @@ data class UiState(
     val settings: AppSettings = AppSettings(),
     val setupSeats: List<SeatConfig> = defaultSeats(4),
     val setupDifficulty: BotLevel = BotLevel.MEDIUM,
-    val showExitDialog: Boolean = false
+    val showExitDialog: Boolean = false,
+    val online: Boolean = false,
+    val myColor: PlayerColor? = null,
+    val onlineNotice: Int? = null
 ) {
     val currentIsHuman: Boolean
         get() {
             val state = game ?: return false
+            if (online) return state.currentColor == myColor
             val cfg = config ?: return false
             return cfg.seats.firstOrNull { it.color == state.currentColor }?.isBot == false
         }
+
+    val isMyTurn: Boolean get() = game != null && currentIsHuman
 }
 
 fun seatsForCount(count: Int): List<PlayerColor> = when (count) {

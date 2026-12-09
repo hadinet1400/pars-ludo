@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -101,7 +102,7 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
-            GameTopBar(game, onMenu = vm::requestExit)
+            GameTopBar(game, ui.online, ui.myColor, onMenu = vm::requestExit)
             PlayerStrip(game, config.seats.map { it.color })
 
             BoxWithConstraints(
@@ -160,7 +161,12 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
 }
 
 @Composable
-private fun GameTopBar(game: GameState, onMenu: () -> Unit) {
+private fun GameTopBar(
+    game: GameState,
+    online: Boolean,
+    myColor: com.parsludo.core.PlayerColor?,
+    onMenu: () -> Unit
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -183,6 +189,34 @@ private fun GameTopBar(game: GameState, onMenu: () -> Unit) {
             color = Palette.of(game.currentColor),
             modifier = Modifier.weight(1f)
         )
+        if (online) {
+            Surface(
+                color = Palette.Gold.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.padding(end = 6.dp)
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier
+                            .size(7.dp)
+                            .background(Palette.Green, RoundedCornerShape(50))
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = if (myColor != null) {
+                            stringResource(R.string.game_online_you, stringResource(colorNameRes(myColor)))
+                        } else {
+                            stringResource(R.string.game_online)
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Palette.Cream
+                    )
+                }
+            }
+        }
         Text(
             text = stringResource(R.string.game_round, game.turn.uiDigits()),
             style = MaterialTheme.typography.labelSmall,
