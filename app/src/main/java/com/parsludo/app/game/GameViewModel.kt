@@ -163,6 +163,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun selectPiece(pieceId: Int) {
         val state = _ui.value
         if (state.animation != null) return
+        // Only the seat that is on turn may move, and only while it is human.
+        if (!state.currentIsHuman) return
         val move = state.moves.firstOrNull { it.pieceId == pieceId } ?: return
         playMove(move)
     }

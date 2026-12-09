@@ -23,8 +23,10 @@ fun AppRoot(vm: GameViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
 
     BackHandler(enabled = ui.screen != Screen.MENU) {
+        val finished = ui.game?.phase == com.parsludo.core.Phase.GAME_OVER
         when {
             ui.showExitDialog -> vm.cancelExit()
+            finished -> vm.leaveGame()
             ui.screen == Screen.GAME -> vm.requestExit()
             else -> vm.go(Screen.MENU)
         }
