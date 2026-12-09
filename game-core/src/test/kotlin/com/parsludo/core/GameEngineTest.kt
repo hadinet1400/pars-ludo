@@ -89,7 +89,7 @@ class GameEngineTest {
     }
 
     @Test
-    fun safeCellPreventsCapture() {
+    fun starCellsAreNotProtectedByDefault() {
         val pieces = listOf(
             Piece(0, PlayerColor.RED, 6),
             Piece(4, PlayerColor.BLUE, 21) // blue 21 -> ring 8, a star cell
@@ -100,11 +100,22 @@ class GameEngineTest {
         val s = state(pieces = pieces, dice = 2)
         val engine = engine()
         val move = engine.legalMoves(s).single { it.pieceId == 0 }
-        assertTrue(move.captures.isEmpty())
-        assertTrue(move.landsOnSafeCell)
+        assertEquals(listOf(4), move.captures)
 
         val after = engine.apply(s, 0)
-        assertEquals(21, after.piece(4).progress)
+        assertEquals(Board.YARD, after.piece(4).progress)
+    }
+
+    @Test
+    fun protectionCanStillBeEnabledExplicitly() {
+        val rules = RuleSet.IRANIAN.copy(safeCellsPreventCapture = true)
+        val pieces = listOf(
+            Piece(0, PlayerColor.RED, 6),
+            Piece(4, PlayerColor.BLUE, 21)
+        )
+        val s = state(pieces = pieces, dice = 2)
+        val move = GameEngine(rules, FixedDice()).legalMoves(s).single { it.pieceId == 0 }
+        assertTrue(move.captures.isEmpty())
     }
 
     @Test

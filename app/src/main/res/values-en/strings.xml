@@ -36,6 +36,11 @@
     <string name="game_menu">Menu</string>
     <string name="game_online">Wi-Fi game</string>
     <string name="game_online_you">Wi-Fi · %1$s</string>
+    <string name="game_wait_turn">Waiting for the turn…</string>
+    <string name="game_six_again">You rolled 6, roll again</string>
+    <string name="game_captured">Opponent piece sent back</string>
+    <string name="game_piece_home">A piece reached home</string>
+    <string name="game_three_sixes">Three sixes in a row, turn lost</string>
     <string name="game_round">Round %1$s</string>
     <string name="game_exit_title">Leave game</string>
     <string name="game_exit_message">The game is saved so you can continue later.</string>
@@ -45,11 +50,7 @@
     <string name="game_over_message">%1$s wins!</string>
     <string name="game_play_again">Play again</string>
     <string name="game_main_menu">Main menu</string>
-    <string name="game_six_again">You rolled 6, roll again</string>
-    <string name="game_captured">Opponent piece sent home!</string>
-    <string name="game_piece_home">A piece reached home</string>
     <string name="game_no_moves">No legal move</string>
-    <string name="game_three_sixes">Three sixes in a row, turn lost</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_sound">Sound</string>
@@ -62,7 +63,7 @@
     <string name="about_title">About Pars Ludo</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_rules_title">Iranian manch rules</string>
-    <string name="about_rules_body">Each player has four pieces and must bring them all home.\n\n• A six is required to leave the yard.\n• A six grants another roll, but three sixes in a row lose the turn.\n• Landing on an opponent sends that piece back to its yard and grants another roll.\n• Star cells are safe and pieces on them cannot be captured.\n• The final step must be exact; overshooting means the piece cannot move.\n• The first player to bring all four pieces home wins.</string>
+    <string name="about_rules_body">Each player has four pieces and must bring them all home.\n\n• A six is required to leave the yard.\n• A six grants another roll, but three sixes in a row lose the turn.\n• Landing on an opponent sends that piece back to its yard and grants another roll.\n• No cell is safe; any piece on the track can be sent back.\n• The final step must be exact; overshooting means the piece cannot move.\n• The first player to bring all four pieces into the four home spots wins.</string>
     <string name="about_body">Pars Ludo is the Iranian version of manch: a classic 15 by 15 board, four pieces per player and the traditional safe-cell rules. Everything runs on the phone, no internet needed.</string>
     <string name="about_made_with">Built with Kotlin and Jetpack Compose</string>
 

@@ -36,6 +36,11 @@
     <string name="game_menu">منو</string>
     <string name="game_online">بازی وای‌فای</string>
     <string name="game_online_you">وای‌فای · %1$s</string>
+    <string name="game_wait_turn">منتظر نوبت…</string>
+    <string name="game_six_again">۶ آوردی؛ دوباره بریز</string>
+    <string name="game_captured">مهرهٔ حریف برگشت</string>
+    <string name="game_piece_home">یک مهره به خانه رسید</string>
+    <string name="game_three_sixes">سه ۶ پشت سر هم؛ نوبت سوخت</string>
     <string name="game_round">دور %1$s</string>
     <string name="game_exit_title">خروج از بازی</string>
     <string name="game_exit_message">بازی ذخیره می‌شود تا بعداً ادامه بدهی.</string>
@@ -45,11 +50,7 @@
     <string name="game_over_message">%1$s برنده شد!</string>
     <string name="game_play_again">بازی دوباره</string>
     <string name="game_main_menu">منوی اصلی</string>
-    <string name="game_six_again">۶ آوردی، دوباره تاس بریز</string>
-    <string name="game_captured">مهرهٔ حریف زده شد!</string>
-    <string name="game_piece_home">یک مهره به خانه رسید</string>
     <string name="game_no_moves">حرکتی ممکن نبود</string>
-    <string name="game_three_sixes">سه ۶ پشت سر هم؛ نوبت سوخت</string>
 
     <string name="settings_title">تنظیمات</string>
     <string name="settings_sound">صدا</string>
@@ -62,7 +63,7 @@
     <string name="about_title">دربارهٔ منچ پارس</string>
     <string name="about_version">نسخهٔ %1$s</string>
     <string name="about_rules_title">قواعد منچ ایرانی</string>
-    <string name="about_rules_body">هر بازیکن چهار مهره دارد و باید همه را به خانه برساند.\n\n• برای بیرون آمدن مهره از خانه، تاس باید ۶ بیاورد.\n• با آوردن ۶ یک نوبت دیگر هم می‌اندازی؛ اما سه ۶ پشت سر هم نوبت را می‌سوزاند.\n• اگر مهره‌ات روی مهرهٔ حریف بیفتد، مهرهٔ او به خانه برمی‌گردد و یک نوبت دیگر می‌اندازی.\n• خانه‌های ستاره‌دار امن هستند و مهره‌های روی آن‌ها زده نمی‌شوند.\n• برای رسیدن به خانه باید عدد دقیق بیاوری؛ بیشتر آمدن یعنی حرکت ممکن نیست.\n• برنده کسی است که هر چهار مهره‌اش را اول به خانه برساند.</string>
+    <string name="about_rules_body">هر بازیکن چهار مهره دارد و باید همه را به خانه برساند.\n\n• برای بیرون آمدن مهره از خانه، تاس باید ۶ بیاورد.\n• با آوردن ۶ یک نوبت دیگر هم می‌اندازی؛ اما سه ۶ پشت سر هم نوبت را می‌سوزاند.\n• اگر مهره‌ات روی مهرهٔ حریف بیفتد، مهرهٔ او به خانه برمی‌گردد و یک نوبت دیگر می‌اندازی.\n• هیچ خانهٔ امنی وجود ندارد؛ هر مهره‌ای که در مسیر باشد زده می‌شود.\n• برای رسیدن به خانه باید عدد دقیق بیاوری؛ بیشتر آمدن یعنی حرکت ممکن نیست.\n• برنده کسی است که اول هر چهار مهره‌اش را داخل چهار جای خانه در مرکز ببرد.</string>
     <string name="about_body">منچ پارس نسخهٔ ایرانی بازی منچ است؛ با تختهٔ کلاسیک ۱۵ در ۱۵، چهار مهره برای هر بازیکن و قواعد سنتی خانه‌های امن. بازی کاملاً روی گوشی اجرا می‌شود و نیازی به اینترنت ندارد.</string>
     <string name="about_made_with">ساخته‌شده با کاتلین و Jetpack Compose</string>
 

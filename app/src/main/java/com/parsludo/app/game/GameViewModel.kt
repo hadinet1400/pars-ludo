@@ -504,34 +504,48 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun reactTo(after: GameState, before: GameState) {
+        // One short hint at a time; sound and animation carry the rest so the
+        // screen never fills with messages during a roll.
+        var hint: Int? = null
+        var capture = false
+        var reachedHome = false
+
         after.events.forEach { event ->
             when (event) {
-                is GameEvent.Captured -> {
-                    sound.play(Sfx.CAPTURE)
-                    vibrate(30)
-                    notice(R.string.game_captured)
-                }
-                is GameEvent.FinishedPiece -> {
-                    sound.play(Sfx.HOME)
-                    vibrate(20)
-                    notice(R.string.game_piece_home)
-                }
+                is GameEvent.Captured -> capture = true
+                is GameEvent.FinishedPiece -> reachedHome = true
                 GameEvent.ThreeSixes -> {
                     sound.play(Sfx.LOSE_TURN)
                     vibrate(45)
-                    notice(R.string.game_three_sixes)
+                    hint = R.string.game_three_sixes
                 }
-                GameEvent.NoMoves -> notice(R.string.game_no_moves)
                 is GameEvent.GameOver -> sound.play(Sfx.WIN)
                 else -> Unit
             }
         }
 
-        val sixAgain = after.dice == 6 &&
-            after.current == before.current &&
-            after.phase == Phase.AWAITING_ROLL &&
-            after.events.any { it is GameEvent.NoMoves }.not()
-        if (sixAgain) notice(R.string.game_six_again)
+        if (capture) {
+            sound.play(Sfx.CAPTURE)
+            vibrate(30)
+        }
+        if (reachedHome) {
+            sound.play(Sfx.HOME)
+            vibrate(20)
+        }
+
+        if (hint == null) {
+            val extraRoll = after.dice == 6 &&
+                after.current == before.current &&
+                after.phase == Phase.AWAITING_ROLL
+            hint = when {
+                capture -> R.string.game_captured
+                reachedHome -> R.string.game_piece_home
+                extraRoll -> R.string.game_six_again
+                else -> null
+            }
+        }
+
+        if (hint != null) notice(hint)
     }
 
     private fun notice(resId: Int) {

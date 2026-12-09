@@ -1,10 +1,11 @@
 package com.parsludo.core
 
 /**
- * Iranian manch rules. The defaults follow the classic Iranian game:
- * exit with a six, a six grants another roll, capturing sends the opponent
- * back to the yard and grants another roll, three sixes in a row lose the turn,
- * and the last step must be exact.
+ * Rules of the game. Defaults follow the competitive Iranian variant used by
+ * the popular mobile tables: no protected cells at all, so a piece standing
+ * anywhere on the ring can be sent home; exiting needs a six, a capture or a
+ * six gives another roll, three sixes in a row lose the turn, and the last step
+ * must be exact. A player wins as soon as all four pieces are home.
  */
 data class RuleSet(
     val exitRoll: Int = 6,
@@ -12,7 +13,8 @@ data class RuleSet(
     val extraTurnOnCapture: Boolean = true,
     val threeSixesForfeitTurn: Boolean = true,
     val exactFinishRequired: Boolean = true,
-    val safeCellsPreventCapture: Boolean = true,
+    /** Legacy switch: when false (default) no cell is protected. */
+    val safeCellsPreventCapture: Boolean = false,
     val allowStacking: Boolean = true,
     val endOnFirstWinner: Boolean = true,
     val piecesPerPlayer: Int = 4

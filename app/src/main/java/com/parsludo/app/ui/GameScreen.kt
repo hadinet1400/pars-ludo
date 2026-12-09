@@ -85,6 +85,13 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
 
     val playable = remember(ui.moves) { ui.moves.map { it.pieceId }.toSet() }
 
+    LaunchedEffect(ui.notice?.token) {
+        if (ui.notice != null) {
+            delay(2200)
+            vm.dismissNotice()
+        }
+    }
+
     LaunchedEffect(ui.moves.map { it.pieceId }, ui.animation?.token, game.phase) {
         if (ui.animation == null &&
             game.phase == Phase.AWAITING_MOVE &&
@@ -127,14 +134,6 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
 
             GameControls(ui, vm)
         }
-
-        NoticeBar(
-            notice = ui.notice,
-            onDismiss = vm::dismissNotice,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 104.dp)
-        )
 
         if (ui.showExitDialog) {
             AlertDialog(
@@ -276,13 +275,14 @@ private fun GameControls(ui: UiState, vm: GameViewModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         DiceView(
             value = game.dice,
             rollKey = ui.diceKey,
+            size = 74.dp,
             onClick = if (canRoll) vm::roll else null
         )
 
@@ -302,29 +302,33 @@ private fun GameControls(ui: UiState, vm: GameViewModel) {
                         color = Palette.Cream
                     )
                 }
-                game.phase == Phase.AWAITING_ROLL && ui.currentIsHuman -> Button(
+                game.phase == Phase.AWAITING_ROLL && ui.currentIsHuman -> GoldButton(
+                    text = stringResource(R.string.game_roll),
                     onClick = vm::roll,
                     enabled = canRoll,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.Gold,
-                        contentColor = Color(0xFF241C05)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                ) {
-                    Text(stringResource(R.string.game_roll), style = MaterialTheme.typography.titleMedium)
-                }
+                    height = 54
+                )
                 game.phase == Phase.AWAITING_MOVE && ui.currentIsHuman -> Text(
                     text = stringResource(R.string.game_pick_piece),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleSmall,
                     color = Palette.GoldLight
                 )
                 else -> Text(
-                    text = stringResource(R.string.game_your_turn),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(R.string.game_wait_turn),
+                    style = MaterialTheme.typography.bodySmall,
                     color = Palette.Muted
+                )
+            }
+
+            // One quiet line for important events, right under the control.
+            val hint = ui.notice
+            if (hint != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(hint.textRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Palette.GoldLight,
+                    maxLines = 1
                 )
             }
         }

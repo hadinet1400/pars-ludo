@@ -8,11 +8,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import com.parsludo.app.game.MoveAnimation
 import com.parsludo.app.ui.theme.Palette
@@ -42,7 +44,13 @@ private val yards = listOf(
     Yard(PlayerColor.BLUE, 9, 0)
 )
 
-private val starIndices = setOf(8, 21, 34, 47)
+/** Which centre triangle belongs to which seat. */
+private val homeTriangles = mapOf(
+    PlayerColor.RED to 3,     // left
+    PlayerColor.GREEN to 0,   // top
+    PlayerColor.YELLOW to 1,  // right
+    PlayerColor.BLUE to 2     // bottom
+)
 
 @Composable
 fun BoardCanvas(
@@ -70,7 +78,7 @@ fun BoardCanvas(
 
                 val dx = hit.x - offset.x
                 val dy = hit.y - offset.y
-                val reach = cell * 0.62f
+                val reach = cell * 0.66f
                 if (dx * dx + dy * dy <= reach * reach) onPieceClick(hit.piece.id)
             }
         }
@@ -88,115 +96,251 @@ private fun DrawScope.drawBoard(
 ) {
     val cell = size.minDimension / Board.SIZE
     val boardSide = cell * Board.SIZE
-    val boardPath = Path().apply {
+
+    // Outer carved wooden frame.
+    drawRoundRect(
+        brush = Brush.linearGradient(
+            colors = listOf(Palette.WoodLight, Palette.Wood, Palette.WoodDeep),
+            start = Offset.Zero,
+            end = Offset(boardSide, boardSide)
+        ),
+        cornerRadius = CornerRadius(cell * 0.65f)
+    )
+    drawRoundRect(
+        color = Palette.GoldDeep,
+        cornerRadius = CornerRadius(cell * 0.65f),
+        style = Stroke(width = cell * 0.10f)
+    )
+    drawRoundRect(
+        color = Palette.Gold.copy(alpha = 0.85f),
+        topLeft = Offset(cell * 0.07f, cell * 0.07f),
+        size = Size(boardSide - cell * 0.14f, boardSide - cell * 0.14f),
+        cornerRadius = CornerRadius(cell * 0.58f),
+        style = Stroke(width = cell * 0.025f)
+    )
+
+    val innerInset = cell * 0.18f
+    val innerPath = Path().apply {
         addRoundRect(
             RoundRect(
-                left = 0f,
-                top = 0f,
-                right = boardSide,
-                bottom = boardSide,
-                cornerRadius = CornerRadius(cell * 0.55f)
+                left = innerInset,
+                top = innerInset,
+                right = boardSide - innerInset,
+                bottom = boardSide - innerInset,
+                cornerRadius = CornerRadius(cell * 0.5f)
             )
         )
     }
 
-    clipPath(boardPath) {
-        drawRect(Palette.Cream, size = Size(boardSide, boardSide))
+    clipPath(innerPath) {
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(Palette.Cream, Palette.CreamDeep),
+                start = Offset(0f, 0f),
+                end = Offset(boardSide, boardSide)
+            ),
+            size = Size(boardSide, boardSide)
+        )
         drawYards(cell)
         drawRing(cell)
-        drawCenter(cell)
         drawHomeColumns(cell)
+        drawCentre(cell)
     }
-
-    drawPath(
-        path = boardPath,
-        color = Palette.Gold.copy(alpha = 0.45f),
-        style = Stroke(width = cell * 0.07f)
-    )
 
     drawPieces(game, animation, progress, playable, pulse, cell)
 }
 
+/** A 6x6 quarter with a carved medallion and four empty slots. */
 private fun DrawScope.drawYards(cell: Float) {
     yards.forEach { yard ->
-        val inset = cell * 0.24f
-        val topLeft = Offset(yard.col * cell + inset, yard.row * cell + inset)
+        val inset = cell * 0.18f
+        val left = yard.col * cell + inset
+        val top = yard.row * cell + inset
         val side = cell * 6f - inset * 2f
         val color = Palette.of(yard.color)
+        val radius = CornerRadius(cell * 0.62f)
 
         drawRoundRect(
-            color = color.copy(alpha = 0.22f),
-            topLeft = topLeft,
+            brush = Brush.linearGradient(
+                colors = listOf(color.copy(alpha = 0.34f), color.copy(alpha = 0.14f)),
+                start = Offset(left, top),
+                end = Offset(left + side, top + side)
+            ),
+            topLeft = Offset(left, top),
             size = Size(side, side),
-            cornerRadius = CornerRadius(cell * 0.55f)
+            cornerRadius = radius
         )
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.55f),
-            topLeft = Offset(topLeft.x + cell * 0.6f, topLeft.y + cell * 0.6f),
-            size = Size(side - cell * 1.2f, side - cell * 1.2f),
-            cornerRadius = CornerRadius(cell * 0.4f)
-        )
-
-        Board.yardCells(yard.color).forEach { slot ->
-            val center = Offset((slot.col + 0.5f) * cell, (slot.row + 0.5f) * cell)
-            drawCircle(
-                color = color.copy(alpha = 0.10f),
-                radius = cell * 0.36f,
-                center = center
-            )
-            drawCircle(
-                color = color.copy(alpha = 0.55f),
-                radius = cell * 0.36f,
-                center = center,
-                style = Stroke(width = cell * 0.07f)
-            )
-        }
-    }
-}
-
-private fun DrawScope.drawRing(cell: Float) {
-    Board.ring.forEachIndexed { index, ringCell ->
-        val topLeft = Offset(ringCell.col * cell, ringCell.row * cell)
-        val isStart = index % 13 == 0
-        val fill = if (isStart) {
-            Palette.of(PlayerColor.of(index / 13)).copy(alpha = 0.55f)
-        } else {
-            Palette.CreamCell
-        }
-
-        drawRect(fill, topLeft = topLeft, size = Size(cell, cell))
-        drawRect(
-            color = Palette.Line,
-            topLeft = topLeft,
-            size = Size(cell, cell),
+            color = Palette.GoldDeep.copy(alpha = 0.75f),
+            topLeft = Offset(left, top),
+            size = Size(side, side),
+            cornerRadius = radius,
             style = Stroke(width = cell * 0.035f)
         )
 
-        if (index in starIndices) {
-            drawStar(
-                center = Offset((ringCell.col + 0.5f) * cell, (ringCell.row + 0.5f) * cell),
-                radius = cell * 0.26f,
-                color = Palette.Gold.copy(alpha = 0.85f)
+        // Carved medallion.
+        val centre = Offset(left + side / 2f, top + side / 2f)
+        drawCircle(
+            color = color.copy(alpha = 0.16f),
+            radius = side * 0.39f,
+            center = centre
+        )
+        drawCircle(
+            color = color.copy(alpha = 0.45f),
+            radius = side * 0.39f,
+            center = centre,
+            style = Stroke(width = cell * 0.05f)
+        )
+        drawCircle(
+            color = Palette.Gold.copy(alpha = 0.35f),
+            radius = side * 0.31f,
+            center = centre,
+            style = Stroke(width = cell * 0.022f)
+        )
+        repeat(12) { index ->
+            rotate(degrees = index * 30f, pivot = centre) {
+                drawCircle(
+                    color = color.copy(alpha = 0.30f),
+                    radius = cell * 0.045f,
+                    center = Offset(centre.x, centre.y - side * 0.35f)
+                )
+            }
+        }
+
+        Board.yardCells(yard.color).forEach { slot ->
+            val slotCentre = Offset((slot.col + 0.5f) * cell, (slot.row + 0.5f) * cell)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.12f)),
+                    center = slotCentre,
+                    radius = cell * 0.40f
+                ),
+                radius = cell * 0.40f,
+                center = slotCentre
+            )
+            drawCircle(
+                color = Palette.Gold.copy(alpha = 0.55f),
+                radius = cell * 0.40f,
+                center = slotCentre,
+                style = Stroke(width = cell * 0.035f)
             )
         }
     }
 }
 
-private fun DrawScope.drawCenter(cell: Float) {
+/** The 52 shared cells, drawn as rounded ivory tiles. */
+private fun DrawScope.drawRing(cell: Float) {
+    Board.ring.forEachIndexed { index, ringCell ->
+        val startOfSeat = index % 13 == 0
+        val seat = PlayerColor.of(index / 13)
+        val topLeft = Offset(ringCell.col * cell + cell * 0.05f, ringCell.row * cell + cell * 0.05f)
+        val side = cell * 0.90f
+        val radius = CornerRadius(cell * 0.22f)
+
+        val fill = if (startOfSeat) {
+            Brush.linearGradient(
+                colors = listOf(Palette.of(seat).copy(alpha = 0.75f), Palette.of(seat).copy(alpha = 0.50f)),
+                start = topLeft,
+                end = Offset(topLeft.x + side, topLeft.y + side)
+            )
+        } else {
+            Brush.linearGradient(
+                colors = listOf(Color.White, Palette.CreamCell),
+                start = topLeft,
+                end = Offset(topLeft.x + side, topLeft.y + side)
+            )
+        }
+
+        drawRoundRect(brush = fill, topLeft = topLeft, size = Size(side, side), cornerRadius = radius)
+        drawRoundRect(
+            color = Palette.GoldDeep.copy(alpha = if (startOfSeat) 0.85f else 0.32f),
+            topLeft = topLeft,
+            size = Size(side, side),
+            cornerRadius = radius,
+            style = Stroke(width = cell * 0.026f)
+        )
+
+        if (startOfSeat) {
+            drawEntryArrow(ringCell, index, cell, seat)
+        }
+    }
+}
+
+/** Small chevron on a start cell, pointing the way the pieces travel. */
+private fun DrawScope.drawEntryArrow(cell: Cell, ringIndex: Int, cellSize: Float, seat: PlayerColor) {
+    val next = Board.ring[(ringIndex + 1) % Board.RING_LENGTH]
+    val dx = (next.col - cell.col).toFloat()
+    val dy = (next.row - cell.row).toFloat()
+    val length = if (dx != 0f && dy != 0f) 0.7f else 1f
+    val angleDeg = kotlin.math.atan2(dy, dx) * 180f / PI.toFloat()
+    val centre = Offset((cell.col + 0.5f) * cellSize, (cell.row + 0.5f) * cellSize)
+    val reach = cellSize * 0.24f * length
+
+    rotate(degrees = angleDeg, pivot = centre) {
+        val arrow = Path().apply {
+            moveTo(centre.x + reach, centre.y)
+            lineTo(centre.x - reach * 0.35f, centre.y - reach * 0.85f)
+            lineTo(centre.x + reach * 0.05f, centre.y)
+            lineTo(centre.x - reach * 0.35f, centre.y + reach * 0.85f)
+            close()
+        }
+        drawPath(arrow, Color.White.copy(alpha = 0.92f))
+    }
+}
+
+/** Coloured lanes that lead a seat from the ring to the centre. */
+private fun DrawScope.drawHomeColumns(cell: Float) {
+    PlayerColor.entries.forEach { color ->
+        Board.homeColumn(color).forEachIndexed { index, homeCell ->
+            val alpha = (0.22f + index * 0.10f).coerceAtMost(0.82f)
+            val topLeft = Offset(homeCell.col * cell + cell * 0.05f, homeCell.row * cell + cell * 0.05f)
+            val side = cell * 0.90f
+            val radius = CornerRadius(cell * 0.22f)
+
+            drawRoundRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Palette.of(color).copy(alpha = alpha),
+                        Palette.of(color).copy(alpha = (alpha * 0.65f))
+                    ),
+                    start = topLeft,
+                    end = Offset(topLeft.x + side, topLeft.y + side)
+                ),
+                topLeft = topLeft,
+                size = Size(side, side),
+                cornerRadius = radius
+            )
+            drawRoundRect(
+                color = Palette.GoldDeep.copy(alpha = 0.40f),
+                topLeft = topLeft,
+                size = Size(side, side),
+                cornerRadius = radius,
+                style = Stroke(width = cell * 0.024f)
+            )
+        }
+    }
+}
+
+/** Four coloured triangles with a golden medallion, plus the home slots. */
+private fun DrawScope.drawCentre(cell: Float) {
     val left = 6f * cell
     val top = 6f * cell
     val side = 3f * cell
-    val midX = left + side / 2f
-    val midY = top + side / 2f
+    val mid = Offset(left + side / 2f, top + side / 2f)
 
     fun triangle(color: PlayerColor, a: Offset, b: Offset) {
         val path = Path().apply {
             moveTo(a.x, a.y)
             lineTo(b.x, b.y)
-            lineTo(midX, midY)
+            lineTo(mid.x, mid.y)
             close()
         }
-        drawPath(path, Palette.of(color).copy(alpha = 0.78f))
+        drawPath(path, Palette.of(color).copy(alpha = 0.85f))
+        drawPath(
+            path = path,
+            color = Palette.of(color).copy(alpha = 0.35f),
+            style = Stroke(width = cell * 0.05f)
+        )
     }
 
     triangle(PlayerColor.GREEN, Offset(left, top), Offset(left + side, top))
@@ -204,40 +348,26 @@ private fun DrawScope.drawCenter(cell: Float) {
     triangle(PlayerColor.BLUE, Offset(left + side, top + side), Offset(left, top + side))
     triangle(PlayerColor.RED, Offset(left, top + side), Offset(left, top))
 
-    drawRect(
-        color = Palette.Gold.copy(alpha = 0.5f),
-        topLeft = Offset(left, top),
-        size = Size(side, side),
-        style = Stroke(width = cell * 0.05f)
-    )
     drawCircle(
-        color = Color.White.copy(alpha = 0.92f),
-        radius = cell * 0.34f,
-        center = Offset(midX, midY)
+        brush = Brush.radialGradient(
+            colors = listOf(Palette.GoldLight, Palette.GoldDeep),
+            center = mid,
+            radius = cell * 0.55f
+        ),
+        radius = cell * 0.50f,
+        center = mid
     )
-    drawCircle(
-        color = Palette.Gold,
-        radius = cell * 0.34f,
-        center = Offset(midX, midY),
-        style = Stroke(width = cell * 0.06f)
-    )
-}
+    drawCircle(color = Palette.GoldDeep, radius = cell * 0.50f, center = mid, style = Stroke(cell * 0.05f))
+    drawCircle(color = Palette.Cream, radius = cell * 0.32f, center = mid, style = Stroke(cell * 0.03f))
 
-private fun DrawScope.drawHomeColumns(cell: Float) {
-    PlayerColor.entries.forEach { color ->
-        Board.homeColumn(color).forEachIndexed { index, homeCell ->
-            val alpha = (0.30f + index * 0.11f).coerceAtMost(0.92f)
-            val topLeft = Offset(homeCell.col * cell, homeCell.row * cell)
-            drawRect(
-                color = Palette.of(color).copy(alpha = alpha),
-                topLeft = topLeft,
-                size = Size(cell, cell)
-            )
-            drawRect(
-                color = Palette.Line.copy(alpha = 0.8f),
-                topLeft = topLeft,
-                size = Size(cell, cell),
-                style = Stroke(width = cell * 0.03f)
+    // Small compass rose inside the medallion.
+    repeat(8) { index ->
+        rotate(degrees = index * 45f, pivot = mid) {
+            drawRoundRect(
+                color = Palette.GoldShadow.copy(alpha = 0.42f),
+                topLeft = Offset(mid.x - cell * 0.035f, mid.y - cell * 0.30f),
+                size = Size(cell * 0.07f, cell * 0.16f),
+                cornerRadius = CornerRadius(cell * 0.035f)
             )
         }
     }
@@ -252,42 +382,75 @@ private fun DrawScope.drawPieces(
     cell: Float
 ) {
     computePieces(game, animation, progress, cell).forEach { placed ->
-        val color = Palette.of(placed.piece.color)
-        val isPlayable = placed.piece.id in playable
-        val radius = placed.radius
+        drawPiece(placed, isPlayable = placed.piece.id in playable, pulse = pulse, cell = cell)
+    }
+}
 
-        if (isPlayable) {
-            drawCircle(
-                color = Palette.Gold.copy(alpha = 0.35f + 0.35f * pulse),
-                radius = radius * (1.28f + 0.08f * pulse),
-                center = Offset(placed.x, placed.y)
-            )
-            drawCircle(
-                color = Palette.Gold,
-                radius = radius * (1.28f + 0.08f * pulse),
-                center = Offset(placed.x, placed.y),
-                style = Stroke(width = cell * 0.045f)
-            )
-        }
+private fun DrawScope.drawPiece(placed: PlacedPiece, isPlayable: Boolean, pulse: Float, cell: Float) {
+    val color = Palette.of(placed.piece.color)
+    val radius = placed.radius
+    val centre = Offset(placed.x, placed.y)
 
+    if (isPlayable) {
         drawCircle(
-            color = Color.Black.copy(alpha = 0.22f),
-            radius = radius,
-            center = Offset(placed.x, placed.y + cell * 0.045f)
-        )
-        drawCircle(color = color, radius = radius, center = Offset(placed.x, placed.y))
-        drawCircle(
-            color = Color.White.copy(alpha = 0.85f),
-            radius = radius,
-            center = Offset(placed.x, placed.y),
-            style = Stroke(width = radius * 0.20f)
+            brush = Brush.radialGradient(
+                colors = listOf(Palette.Gold.copy(alpha = 0.55f * (0.55f + pulse * 0.45f)), Color.Transparent),
+                center = centre,
+                radius = radius * 1.9f
+            ),
+            radius = radius * 1.9f,
+            center = centre
         )
         drawCircle(
-            color = Color.White.copy(alpha = 0.55f),
-            radius = radius * 0.28f,
-            center = Offset(placed.x - radius * 0.28f, placed.y - radius * 0.30f)
+            color = Palette.GoldLight.copy(alpha = 0.55f + 0.35f * pulse),
+            radius = radius * 1.38f,
+            center = centre,
+            style = Stroke(width = cell * 0.05f)
         )
     }
+
+    // Base shadow.
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent),
+            center = Offset(centre.x, centre.y + radius * 0.62f),
+            radius = radius * 1.25f
+        ),
+        topLeft = Offset(centre.x - radius * 3.0f, centre.y + radius * 0.03f),
+        size = Size(radius * 6.0f, radius * 2.4f)
+    )
+
+    // Body with a soft top-left light.
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.55f),
+                color.copy(alpha = 0.98f),
+                color.copy(alpha = 0.80f)
+            ),
+            center = Offset(centre.x - radius * 0.32f, centre.y - radius * 0.36f),
+            radius = radius * 1.7f
+        ),
+        radius = radius,
+        center = centre
+    )
+    drawCircle(
+        color = Palette.GoldLight.copy(alpha = 0.75f),
+        radius = radius,
+        center = centre,
+        style = Stroke(width = radius * 0.16f)
+    )
+    drawCircle(
+        color = Color.White.copy(alpha = 0.80f),
+        radius = radius * 0.62f,
+        center = centre,
+        style = Stroke(width = radius * 0.13f)
+    )
+    drawCircle(
+        color = Color.White.copy(alpha = 0.62f),
+        radius = radius * 0.30f,
+        center = Offset(centre.x - radius * 0.26f, centre.y - radius * 0.30f)
+    )
 }
 
 private fun computePieces(
@@ -299,12 +462,12 @@ private fun computePieces(
     val grouped = LinkedHashMap<Cell, MutableList<Piece>>()
     game.pieces.forEach { piece ->
         if (animation != null && piece.id == animation.pieceId) return@forEach
+        if (piece.isHome) return@forEach
         val cellOfPiece = Board.cellOf(piece.color, piece.progress, piece.slot)
         grouped.getOrPut(cellOfPiece) { mutableListOf() }.add(piece)
     }
 
     val result = ArrayList<PlacedPiece>(game.pieces.size)
-
     grouped.forEach { (gridCell, pieces) ->
         val count = pieces.size
         val radiusFactor = when (count) {
@@ -316,13 +479,8 @@ private fun computePieces(
         val offsets = when (count) {
             1 -> listOf(0f to 0f)
             2 -> listOf(-0.17f to 0f, 0.17f to 0f)
-            3 -> listOf(-0.16f to -0.14f, 0.16f to -0.14f, 0f to 0.19f)
-            else -> listOf(
-                -0.16f to -0.16f,
-                0.16f to -0.16f,
-                -0.16f to 0.16f,
-                0.16f to 0.16f
-            )
+            3 -> listOf(-0.16f to -0.13f, 0.16f to -0.13f, 0f to 0.19f)
+            else -> listOf(-0.16f to -0.16f, 0.16f to -0.16f, -0.16f to 0.16f, 0.16f to 0.16f)
         }
         pieces.forEachIndexed { index, piece ->
             val (dx, dy) = offsets.getOrElse(index) { 0f to 0f }
@@ -333,6 +491,18 @@ private fun computePieces(
                 radius = radiusFactor * cell
             )
         }
+    }
+
+    // Finished pieces sit in their own triangle, one distinct spot per piece.
+    game.pieces.filter { it.isHome }.forEach { piece ->
+        if (animation != null && piece.id == animation.pieceId) return@forEach
+        val spot = homeSlotPoint(piece.color, piece.slot, cell)
+        result += PlacedPiece(
+            piece = piece,
+            x = spot.x,
+            y = spot.y,
+            radius = cell * 0.19f
+        )
     }
 
     if (animation != null) {
@@ -347,13 +517,13 @@ private fun computePieces(
             val to = cells[toIndex]
             val x = ((from.col + 0.5f) + (to.col - from.col) * t) * cell
             val y = ((from.row + 0.5f) + (to.row - from.row) * t) * cell -
-                sin(t * PI).toFloat() * cell * 0.14f
+                sin(t * PI).toFloat() * cell * 0.15f
 
             result += PlacedPiece(
                 piece = game.piece(animation.pieceId),
                 x = x,
                 y = y,
-                radius = 0.36f * cell
+                radius = 0.38f * cell
             )
         }
     }
@@ -361,16 +531,17 @@ private fun computePieces(
     return result
 }
 
-private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
-    val path = Path()
-    val inner = radius * 0.42f
-    for (i in 0 until 8) {
-        val r = if (i % 2 == 0) radius else inner
-        val angle = (-PI / 2.0 + i * PI / 4.0).toFloat()
-        val x = center.x + cos(angle) * r
-        val y = center.y + sin(angle) * r
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+/** Pixel position of a finished piece inside its own centre triangle. */
+private fun homeSlotPoint(color: PlayerColor, slot: Int, cell: Float): Offset {
+    val triangle = homeTriangles[color] ?: 0
+    val (cx, cy) = when (triangle) {
+        0 -> 7.5f to (7.5f - 0.72f)
+        1 -> (7.5f + 0.72f) to 7.5f
+        2 -> 7.5f to (7.5f + 0.72f)
+        else -> (7.5f - 0.72f) to 7.5f
     }
-    path.close()
-    drawPath(path, color)
+    val index = slot.coerceIn(0, 3)
+    val dx = (index % 2 - 0.5f) * 0.40f
+    val dy = (index / 2 - 0.5f) * 0.30f
+    return Offset((cx + dx) * cell, (cy + dy) * cell)
 }

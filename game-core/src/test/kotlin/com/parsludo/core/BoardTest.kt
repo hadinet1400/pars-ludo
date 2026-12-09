@@ -61,11 +61,9 @@ class BoardTest {
     }
 
     @Test
-    fun starCellsAreEightStepsAfterEveryStart() {
-        PlayerColor.entries.forEach { color ->
-            val star = (Board.startIndex(color) + 8) % Board.RING_LENGTH
-            assertTrue(Board.isSafeRingIndex(star))
-        }
+    fun everySeatHasItsOwnStartCell() {
+        val starts = PlayerColor.entries.map { Board.ringIndex(it, 0) }
+        assertEquals(4, starts.distinct().size)
     }
 
     @Test
