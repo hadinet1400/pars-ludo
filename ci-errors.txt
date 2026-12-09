@@ -1,0 +1,4 @@
+> Task :app:testReleaseUnitTest FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/pars-ludo/pars-ludo/app/build/reports/tests/testReleaseUnitTest/index.html
