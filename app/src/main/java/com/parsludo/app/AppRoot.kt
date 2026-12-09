@@ -57,7 +57,7 @@ fun AppRoot(
                 gameVm.go(Screen.LAN_HOME)
             }
             ui.screen == Screen.LAN_JOIN -> {
-                lanVm.stopScan()
+                lanVm.leave()
                 gameVm.go(Screen.LAN_HOME)
             }
             ui.screen == Screen.LAN_HOME -> gameVm.go(Screen.MENU)

@@ -561,7 +561,7 @@ fun JoinScreen(lan: LanUiState, vm: LanViewModel, onBack: () -> Unit) {
             ScreenHeader(
                 title = stringResource(R.string.lan_join_title),
                 onBack = {
-                    vm.stopScan()
+                    vm.leave()
                     onBack()
                 }
             )

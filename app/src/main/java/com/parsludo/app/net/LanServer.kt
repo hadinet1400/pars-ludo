@@ -233,7 +233,8 @@ class LanServer(
                 }
             }
         }
-        connections.forEach { conn ->
+        val snapshot = synchronized(lock) { connections.toList() }
+        snapshot.forEach { conn ->
             val index = seatsForCount(seatCount).indexOf(conn.color)
             conn.send(Proto.WELCOME) { out ->
                 out.writeInt(index)
