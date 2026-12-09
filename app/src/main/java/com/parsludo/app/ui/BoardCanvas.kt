@@ -44,14 +44,6 @@ private val yards = listOf(
     Yard(PlayerColor.BLUE, 9, 0)
 )
 
-/** Which centre triangle belongs to which seat. */
-private val homeTriangles = mapOf(
-    PlayerColor.RED to 3,     // left
-    PlayerColor.GREEN to 0,   // top
-    PlayerColor.YELLOW to 1,  // right
-    PlayerColor.BLUE to 2     // bottom
-)
-
 @Composable
 fun BoardCanvas(
     game: GameState,
@@ -327,7 +319,7 @@ private fun DrawScope.drawHomeColumns(cell: Float) {
     }
 }
 
-/** Four coloured triangles with a golden medallion, plus the home slots. */
+/** Four coloured triangles and a shallow golden dish that holds the die. */
 private fun DrawScope.drawCentre(cell: Float) {
     val left = 6f * cell
     val top = 6f * cell
@@ -341,10 +333,10 @@ private fun DrawScope.drawCentre(cell: Float) {
             lineTo(mid.x, mid.y)
             close()
         }
-        drawPath(path, Palette.of(color).copy(alpha = 0.85f))
+        drawPath(path, Palette.of(color).copy(alpha = 0.88f))
         drawPath(
             path = path,
-            color = Palette.of(color).copy(alpha = 0.35f),
+            color = Palette.of(color).copy(alpha = 0.30f),
             style = Stroke(width = cell * 0.05f)
         )
     }
@@ -354,29 +346,28 @@ private fun DrawScope.drawCentre(cell: Float) {
     triangle(PlayerColor.BLUE, Offset(left + side, top + side), Offset(left, top + side))
     triangle(PlayerColor.RED, Offset(left, top + side), Offset(left, top))
 
+    // Dish the die rests in.
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(Palette.GoldLight, Palette.GoldDeep),
+            colors = listOf(Palette.WoodBlack.copy(alpha = 0.55f), Palette.WoodDeep.copy(alpha = 0.72f)),
             center = mid,
-            radius = cell * 0.42f
+            radius = cell * 1.15f
         ),
-        radius = cell * 0.40f,
+        radius = cell * 1.12f,
         center = mid
     )
-    drawCircle(color = Palette.GoldDeep, radius = cell * 0.40f, center = mid, style = Stroke(cell * 0.045f))
-    drawCircle(color = Palette.Cream, radius = cell * 0.25f, center = mid, style = Stroke(cell * 0.025f))
-
-    // Small compass rose inside the medallion.
-    repeat(8) { index ->
-        rotate(degrees = index * 45f, pivot = mid) {
-            drawRoundRect(
-                color = Palette.GoldShadow.copy(alpha = 0.42f),
-                topLeft = Offset(mid.x - cell * 0.028f, mid.y - cell * 0.235f),
-                size = Size(cell * 0.056f, cell * 0.13f),
-                cornerRadius = CornerRadius(cell * 0.035f)
-            )
-        }
-    }
+    drawCircle(
+        color = Palette.Gold.copy(alpha = 0.75f),
+        radius = cell * 1.12f,
+        center = mid,
+        style = Stroke(width = cell * 0.055f)
+    )
+    drawCircle(
+        color = Palette.GoldDeep.copy(alpha = 0.45f),
+        radius = cell * 1.02f,
+        center = mid,
+        style = Stroke(width = cell * 0.02f)
+    )
 }
 
 private fun DrawScope.drawPieces(
@@ -507,7 +498,7 @@ private fun computePieces(
             piece = piece,
             x = spot.x,
             y = spot.y,
-            radius = cell * 0.16f
+            radius = cell * 0.185f
         )
     }
 
@@ -537,18 +528,16 @@ private fun computePieces(
     return result
 }
 
-/** Pixel position of a finished piece inside its own centre triangle. */
+/**
+ * Finished pieces gather in the last lane cell, the one that touches the
+ * centre. Four pieces fill four spots there, so a colour never needs a fifth.
+ */
 private fun homeSlotPoint(color: PlayerColor, slot: Int, cell: Float): Offset {
-    val triangle = homeTriangles[color] ?: 0
-    val (cx, cy) = when (triangle) {
-        0 -> 7.5f to (7.5f - 0.95f)
-        1 -> (7.5f + 0.95f) to 7.5f
-        2 -> 7.5f to (7.5f + 0.95f)
-        else -> (7.5f - 0.95f) to 7.5f
-    }
+    val door = Board.homeCell(color, Board.HOME_LENGTH - 1)
+    val cx = door.col + 0.5f
+    val cy = door.row + 0.5f
     val index = slot.coerceIn(0, 3)
-    val spread = if (triangle % 2 == 0) 0.34f to 0.26f else 0.26f to 0.34f
-    val dx = (index % 2 - 0.5f) * spread.first
-    val dy = (index / 2 - 0.5f) * spread.second
+    val dx = (index % 2 - 0.5f) * 0.38f
+    val dy = (index / 2 - 0.5f) * 0.38f
     return Offset((cx + dx) * cell, (cy + dy) * cell)
 }

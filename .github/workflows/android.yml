@@ -42,7 +42,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    name: Build debug APK
+    name: Build signed APK
     runs-on: ubuntu-latest
     needs: test
     steps:
@@ -57,10 +57,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK and run app tests
+      - name: Build signed release APK and run app tests
         run: |
           set -o pipefail
-          ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee build.log
+          ./gradlew :app:assembleRelease :app:testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Publish compile errors
         if: failure()
@@ -78,12 +78,20 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: pars-ludo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: pars-ludo-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      - name: Verify the signature
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | head -5
+
       - name: Prepare download file
-        run: cp app/build/outputs/apk/debug/app-debug.apk pars-ludo.apk
+        run: |
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" pars-ludo.apk
+          ls -l pars-ludo.apk
 
       - name: Publish latest build
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -92,7 +100,7 @@ jobs:
           tag_name: latest-build
           name: Pars Ludo — latest build
           body: |
-            Latest debug build from `main`.
+            Latest signed build from `main`. Installs over the previous version.
             Commit: ${{ github.sha }}
           prerelease: true
           files: pars-ludo.apk

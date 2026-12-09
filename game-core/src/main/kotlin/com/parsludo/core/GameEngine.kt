@@ -83,18 +83,15 @@ class GameEngine(
         val probe = rolled.copy(sixesInRow = sixes, phase = Phase.AWAITING_MOVE)
         if (legalMoves(probe).isNotEmpty()) return probe
 
-        return if (value == rules.exitRoll && rules.extraTurnOnSix) {
-            rolled.copy(sixesInRow = sixes, phase = Phase.AWAITING_ROLL, events = rolled.events + GameEvent.NoMoves)
-        } else {
-            val next = nextSeat(state, state.current)
-            rolled.copy(
-                sixesInRow = 0,
-                current = next,
-                phase = Phase.AWAITING_ROLL,
-                turn = state.turn + 1,
-                events = rolled.events + GameEvent.NoMoves + GameEvent.TurnChanged(state.seats[next])
-            )
-        }
+        // Nothing can move: the turn simply passes, even when a six was rolled.
+        val next = nextSeat(state, state.current)
+        return rolled.copy(
+            sixesInRow = 0,
+            current = next,
+            phase = Phase.AWAITING_ROLL,
+            turn = state.turn + 1,
+            events = rolled.events + GameEvent.NoMoves + GameEvent.TurnChanged(state.seats[next])
+        )
     }
 
     /** Plays one legal move. Illegal or unknown piece ids leave the state untouched. */

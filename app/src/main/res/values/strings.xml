@@ -41,6 +41,7 @@
     <string name="game_captured">مهرهٔ حریف برگشت</string>
     <string name="game_piece_home">یک مهره به خانه رسید</string>
     <string name="game_three_sixes">سه ۶ پشت سر هم؛ نوبت سوخت</string>
+    <string name="game_tap_dice">تاس را بزن</string>
     <string name="game_round">دور %1$s</string>
     <string name="game_exit_title">خروج از بازی</string>
     <string name="game_exit_message">بازی ذخیره می‌شود تا بعداً ادامه بدهی.</string>

@@ -41,6 +41,7 @@
     <string name="game_captured">Opponent piece sent back</string>
     <string name="game_piece_home">A piece reached home</string>
     <string name="game_three_sixes">Three sixes in a row, turn lost</string>
+    <string name="game_tap_dice">Tap the dice</string>
     <string name="game_round">Round %1$s</string>
     <string name="game_exit_title">Leave game</string>
     <string name="game_exit_message">The game is saved so you can continue later.</string>

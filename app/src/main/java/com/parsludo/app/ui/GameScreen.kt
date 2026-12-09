@@ -24,13 +24,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,9 +41,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.parsludo.app.R
 import com.parsludo.app.game.GameViewModel
@@ -103,6 +104,11 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
         }
     }
 
+    val canRoll = game.phase == Phase.AWAITING_ROLL &&
+        ui.currentIsHuman &&
+        ui.animation == null &&
+        !ui.botThinking
+
     FeltBackground {
         Column(
             Modifier
@@ -116,23 +122,60 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 val side = minOf(maxWidth, maxHeight)
-                BoardCanvas(
-                    game = game,
-                    playable = playable,
-                    animation = animation,
-                    animationProgress = animProgress.value,
-                    pulse = pulse,
-                    onPieceClick = vm::selectPiece,
-                    modifier = Modifier
+                Box(
+                    Modifier
                         .size(side)
                         .align(Alignment.Center)
-                )
+                ) {
+                    BoardCanvas(
+                        game = game,
+                        playable = playable,
+                        animation = animation,
+                        animationProgress = animProgress.value,
+                        pulse = pulse,
+                        onPieceClick = vm::selectPiece,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    // The die lives in the middle of the table, exactly where the
+                    // eye is during a turn.
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(side * 0.30f)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(
+                                        Palette.WoodBlack.copy(alpha = 0.55f),
+                                        Palette.WoodBlack.copy(alpha = 0.0f)
+                                    )
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (canRoll) {
+                            Box(
+                                Modifier
+                                    .size(side * 0.27f)
+                                    .clip(CircleShape)
+                                    .background(Palette.Gold.copy(alpha = 0.16f + 0.12f * pulse))
+                            )
+                        }
+                        DiceView(
+                            value = game.dice,
+                            rollKey = ui.diceKey,
+                            size = side * 0.22f,
+                            onClick = if (canRoll) vm::roll else null
+                        )
+                    }
+                }
             }
 
-            GameControls(ui, vm)
+            StatusLine(ui, canRoll)
         }
 
         if (ui.showExitDialog) {
@@ -155,6 +198,39 @@ fun GameScreen(ui: UiState, vm: GameViewModel) {
 
         if (game.phase == Phase.GAME_OVER) {
             GameOverDialog(game, vm)
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(ui: UiState, canRoll: Boolean) {
+    val game = ui.game ?: return
+    val hint = ui.notice
+
+    val text: String = when {
+        game.phase == Phase.GAME_OVER -> ""
+        ui.botThinking -> stringResource(R.string.game_bot_thinking)
+        hint != null -> stringResource(hint.textRes)
+        game.phase == Phase.AWAITING_MOVE && ui.currentIsHuman -> stringResource(R.string.game_pick_piece)
+        canRoll -> stringResource(R.string.game_tap_dice)
+        else -> stringResource(R.string.game_turn_of, stringResource(colorNameRes(game.currentColor)))
+    }
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(38.dp)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (text.isNotEmpty()) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (hint != null) Palette.GoldLight else Palette.Cream.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
         }
     }
 }
@@ -201,7 +277,7 @@ private fun GameTopBar(
                     Box(
                         Modifier
                             .size(7.dp)
-                            .background(Palette.Green, RoundedCornerShape(50))
+                            .background(Palette.Green, CircleShape)
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
@@ -243,7 +319,7 @@ private fun PlayerStrip(game: GameState, seats: List<com.parsludo.core.PlayerCol
                 modifier = Modifier.weight(1f)
             ) {
                 Column(
-                    Modifier.padding(vertical = 6.dp, horizontal = 4.dp),
+                    Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -259,77 +335,6 @@ private fun PlayerStrip(game: GameState, seats: List<com.parsludo.core.PlayerCol
                         fontWeight = FontWeight.Bold
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GameControls(ui: UiState, vm: GameViewModel) {
-    val game = ui.game ?: return
-    val canRoll = game.phase == Phase.AWAITING_ROLL &&
-        ui.currentIsHuman &&
-        ui.animation == null &&
-        !ui.botThinking
-
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        DiceView(
-            value = game.dice,
-            rollKey = ui.diceKey,
-            size = 74.dp,
-            onClick = if (canRoll) vm::roll else null
-        )
-
-        Column(Modifier.weight(1f)) {
-            when {
-                game.phase == Phase.GAME_OVER -> Unit
-                ui.botThinking -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = Palette.Gold
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = stringResource(R.string.game_bot_thinking),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Palette.Cream
-                    )
-                }
-                game.phase == Phase.AWAITING_ROLL && ui.currentIsHuman -> GoldButton(
-                    text = stringResource(R.string.game_roll),
-                    onClick = vm::roll,
-                    enabled = canRoll,
-                    height = 54
-                )
-                game.phase == Phase.AWAITING_MOVE && ui.currentIsHuman -> Text(
-                    text = stringResource(R.string.game_pick_piece),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Palette.GoldLight
-                )
-                else -> Text(
-                    text = stringResource(R.string.game_wait_turn),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Palette.Muted
-                )
-            }
-
-            // One quiet line for important events, right under the control.
-            val hint = ui.notice
-            if (hint != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(hint.textRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Palette.GoldLight,
-                    maxLines = 1
-                )
             }
         }
     }

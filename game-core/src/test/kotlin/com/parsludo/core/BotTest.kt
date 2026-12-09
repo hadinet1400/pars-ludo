@@ -11,7 +11,7 @@ class BotTest {
     @Test
     fun botTakesTheFinishingMove() {
         val pieces = listOf(
-            Piece(0, PlayerColor.RED, 55),
+            Piece(0, PlayerColor.RED, Board.FINISHED - 1),
             Piece(1, PlayerColor.RED, 10),
             Piece(4, PlayerColor.BLUE, 10)
         )

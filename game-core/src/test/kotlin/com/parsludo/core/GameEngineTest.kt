@@ -48,7 +48,7 @@ class GameEngineTest {
     @Test
     fun exactRollIsRequiredToFinish() {
         val pieces = listOf(
-            Piece(0, PlayerColor.RED, 54),
+            Piece(0, PlayerColor.RED, Board.FINISHED - 2),
             Piece(4, PlayerColor.BLUE, Board.YARD),
             Piece(5, PlayerColor.BLUE, Board.YARD),
             Piece(6, PlayerColor.BLUE, Board.YARD),
@@ -145,7 +145,7 @@ class GameEngineTest {
     @Test
     fun firstPlayerHomeWinsTheGame() {
         val pieces = listOf(
-            Piece(0, PlayerColor.RED, 55),
+            Piece(0, PlayerColor.RED, Board.FINISHED - 1),
             Piece(1, PlayerColor.RED, Board.FINISHED),
             Piece(2, PlayerColor.RED, Board.FINISHED),
             Piece(3, PlayerColor.RED, Board.FINISHED),
