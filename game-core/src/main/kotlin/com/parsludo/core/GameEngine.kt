@@ -173,6 +173,10 @@ class GameEngine(
             val enemies = state.pieces.filter {
                 it.color != color && it.isOnRing && Board.ringIndex(it.color, it.progress) == ringIndex
             }
+            // Two pieces of one colour hold the cell: nobody may enter it, so
+            // the only choices are staying put or passing the turn.
+            if (rules.blockWithTwoPieces && enemies.size >= 2) return null
+
             val protectedBySafeCell = safeLanding && rules.safeCellsPreventCapture
             if (enemies.isNotEmpty() && !protectedBySafeCell) {
                 enemies.forEach { captures += it.id }

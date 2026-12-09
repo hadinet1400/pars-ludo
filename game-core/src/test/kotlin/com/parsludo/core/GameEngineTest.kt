@@ -159,6 +159,26 @@ class GameEngineTest {
     }
 
     @Test
+    fun twoEnemyPiecesCloseTheCell() {
+        val pieces = listOf(
+            Piece(0, PlayerColor.RED, 5),
+            Piece(1, PlayerColor.RED, Board.YARD),
+            Piece(2, PlayerColor.RED, Board.YARD),
+            Piece(3, PlayerColor.RED, Board.YARD),
+            Piece(4, PlayerColor.BLUE, 21),
+            Piece(5, PlayerColor.BLUE, 21)
+        )
+        assertEquals(8, Board.ringIndex(PlayerColor.RED, 8))
+        assertEquals(8, Board.ringIndex(PlayerColor.BLUE, 21))
+
+        val s = state(pieces = pieces, dice = 3)
+        assertTrue("a held cell must be closed", engine().legalMoves(s).isEmpty())
+
+        val open = RuleSet.IRANIAN.copy(blockWithTwoPieces = false)
+        assertEquals(1, GameEngine(open, FixedDice()).legalMoves(s).size)
+    }
+
+    @Test
     fun stackingCanBeDisabled() {
         val rules = RuleSet.IRANIAN.copy(allowStacking = false)
         val pieces = listOf(

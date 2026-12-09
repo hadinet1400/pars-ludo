@@ -64,7 +64,15 @@
     <string name="about_title">About Pars Ludo</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_rules_title">Iranian manch rules</string>
-    <string name="about_rules_body">Each player has four pieces and must bring them all home.\n\n• A six is required to leave the yard.\n• A six grants another roll, but three sixes in a row lose the turn.\n• Landing on an opponent sends that piece back to its yard and grants another roll.\n• No cell is safe; any piece on the track can be sent back.\n• The final step must be exact; overshooting means the piece cannot move.\n• The first player to bring all four pieces into the four home spots wins.</string>
+    <string name="about_rules_body">• Each player has four pieces and must bring all four into the four home spots.
+
+• A six is required to leave the yard.
+• A six grants another roll, but three sixes in a row lose the turn.
+• Landing on an opponent sends that piece back to its yard and grants another roll.
+• Two pieces of one colour hold a cell; no other piece may enter it.
+• No cell is safe; any piece on the track can be sent back.
+• The final step must be exact, otherwise the move is not possible and the turn passes.
+• The first player with all four pieces home wins.</string>
     <string name="about_body">Pars Ludo is the Iranian version of manch: a classic 15 by 15 board, four pieces per player and the traditional safe-cell rules. Everything runs on the phone, no internet needed.</string>
     <string name="about_made_with">Built with Kotlin and Jetpack Compose</string>
 

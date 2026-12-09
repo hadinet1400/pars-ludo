@@ -16,6 +16,8 @@ data class RuleSet(
     /** Legacy switch: when false (default) no cell is protected. */
     val safeCellsPreventCapture: Boolean = false,
     val allowStacking: Boolean = true,
+    /** Two pieces on one cell block every other piece from entering it. */
+    val blockWithTwoPieces: Boolean = true,
     val endOnFirstWinner: Boolean = true,
     val piecesPerPlayer: Int = 4
 ) {
