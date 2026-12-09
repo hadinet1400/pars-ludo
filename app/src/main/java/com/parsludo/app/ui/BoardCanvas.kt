@@ -262,6 +262,12 @@ private fun DrawScope.drawRing(cell: Float) {
 
         if (startOfSeat) {
             drawEntryArrow(ringCell, index, cell, seat)
+        } else {
+            drawCircle(
+                color = Palette.GoldDeep.copy(alpha = 0.16f),
+                radius = cell * 0.09f,
+                center = Offset((ringCell.col + 0.5f) * cell, (ringCell.row + 0.5f) * cell)
+            )
         }
     }
 }
@@ -352,21 +358,21 @@ private fun DrawScope.drawCentre(cell: Float) {
         brush = Brush.radialGradient(
             colors = listOf(Palette.GoldLight, Palette.GoldDeep),
             center = mid,
-            radius = cell * 0.55f
+            radius = cell * 0.42f
         ),
-        radius = cell * 0.50f,
+        radius = cell * 0.40f,
         center = mid
     )
-    drawCircle(color = Palette.GoldDeep, radius = cell * 0.50f, center = mid, style = Stroke(cell * 0.05f))
-    drawCircle(color = Palette.Cream, radius = cell * 0.32f, center = mid, style = Stroke(cell * 0.03f))
+    drawCircle(color = Palette.GoldDeep, radius = cell * 0.40f, center = mid, style = Stroke(cell * 0.045f))
+    drawCircle(color = Palette.Cream, radius = cell * 0.25f, center = mid, style = Stroke(cell * 0.025f))
 
     // Small compass rose inside the medallion.
     repeat(8) { index ->
         rotate(degrees = index * 45f, pivot = mid) {
             drawRoundRect(
                 color = Palette.GoldShadow.copy(alpha = 0.42f),
-                topLeft = Offset(mid.x - cell * 0.035f, mid.y - cell * 0.30f),
-                size = Size(cell * 0.07f, cell * 0.16f),
+                topLeft = Offset(mid.x - cell * 0.028f, mid.y - cell * 0.235f),
+                size = Size(cell * 0.056f, cell * 0.13f),
                 cornerRadius = CornerRadius(cell * 0.035f)
             )
         }
@@ -501,7 +507,7 @@ private fun computePieces(
             piece = piece,
             x = spot.x,
             y = spot.y,
-            radius = cell * 0.19f
+            radius = cell * 0.16f
         )
     }
 
@@ -535,13 +541,14 @@ private fun computePieces(
 private fun homeSlotPoint(color: PlayerColor, slot: Int, cell: Float): Offset {
     val triangle = homeTriangles[color] ?: 0
     val (cx, cy) = when (triangle) {
-        0 -> 7.5f to (7.5f - 0.72f)
-        1 -> (7.5f + 0.72f) to 7.5f
-        2 -> 7.5f to (7.5f + 0.72f)
-        else -> (7.5f - 0.72f) to 7.5f
+        0 -> 7.5f to (7.5f - 0.95f)
+        1 -> (7.5f + 0.95f) to 7.5f
+        2 -> 7.5f to (7.5f + 0.95f)
+        else -> (7.5f - 0.95f) to 7.5f
     }
     val index = slot.coerceIn(0, 3)
-    val dx = (index % 2 - 0.5f) * 0.40f
-    val dy = (index / 2 - 0.5f) * 0.30f
+    val spread = if (triangle % 2 == 0) 0.34f to 0.26f else 0.26f to 0.34f
+    val dx = (index % 2 - 0.5f) * spread.first
+    val dy = (index / 2 - 0.5f) * spread.second
     return Offset((cx + dx) * cell, (cy + dy) * cell)
 }

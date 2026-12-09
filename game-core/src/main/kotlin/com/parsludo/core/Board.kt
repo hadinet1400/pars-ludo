@@ -1,8 +1,9 @@
 package com.parsludo.core
 
 /**
- * Geometry of the Iranian manch board: a 15x15 grid with a 52 cell shared ring,
- * four 6 cell home columns and four 6x6 yards.
+ * Geometry of the board: a 15x15 grid with a 52 cell shared ring, four 5 cell
+ * home lanes leading into the centre triangles and four 6x6 yards. A piece
+ * needs progress 56 (the centre spot) to be home.
  *
  * Ring order (clockwise). Index 0 is the red start cell; every other seat starts
  * 13 cells later, which keeps the four seats perfectly symmetric.
@@ -10,7 +11,7 @@ package com.parsludo.core
 object Board {
     const val SIZE = 15
     const val RING_LENGTH = 52
-    const val HOME_LENGTH = 6
+    const val HOME_LENGTH = 5
 
     /** progress value of a piece that is still in its yard. */
     const val YARD = -1
@@ -48,10 +49,10 @@ object Board {
     val safeRingIndices: Set<Int> = setOf(0, 13, 26, 39, 8, 21, 34, 47)
 
     private val homeColumns: Map<PlayerColor, List<Cell>> = mapOf(
-        PlayerColor.RED to (1..6).map { Cell(7, it) },
-        PlayerColor.GREEN to (1..6).map { Cell(it, 7) },
-        PlayerColor.YELLOW to (8..13).reversed().map { Cell(7, it) },
-        PlayerColor.BLUE to (8..13).reversed().map { Cell(it, 7) }
+        PlayerColor.RED to (1..5).map { Cell(7, it) },
+        PlayerColor.GREEN to (1..5).map { Cell(it, 7) },
+        PlayerColor.YELLOW to (9..13).reversed().map { Cell(7, it) },
+        PlayerColor.BLUE to (9..13).reversed().map { Cell(it, 7) }
     )
 
     private val yards: Map<PlayerColor, List<Cell>> = mapOf(

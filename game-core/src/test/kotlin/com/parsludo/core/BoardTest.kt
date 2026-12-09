@@ -46,15 +46,16 @@ class BoardTest {
             // 50 ring steps then six home steps is the full route.
             assertEquals(entry, Board.cellOf(color, 50))
             assertEquals(firstHome, Board.cellOf(color, 51))
-            assertEquals(Board.homeCell(color, 5), Board.cellOf(color, 56))
+            assertEquals(Board.homeCell(color, 4), Board.cellOf(color, 55))
+            assertEquals(Board.homeCell(color, 4), Board.cellOf(color, 56))
         }
     }
 
     @Test
     fun everyProgressHasAUniqueCellInsideTheColumn() {
         PlayerColor.entries.forEach { color ->
-            val homeCells = (51..56).map { Board.cellOf(color, it) }
-            assertEquals(6, homeCells.distinct().size)
+            val homeCells = (51..55).map { Board.cellOf(color, it) }
+            assertEquals(5, homeCells.distinct().size)
             val ringCells = (0..50).map { Board.cellOf(color, it) }
             assertEquals(51, ringCells.distinct().size)
         }
