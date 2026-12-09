@@ -53,7 +53,7 @@ fun AboutScreen(vm: GameViewModel) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
-                        painter = painterResource(R.mipmap.ic_launcher),
+                        painter = painterResource(R.drawable.ic_logo),
                         contentDescription = null,
                         modifier = Modifier
                             .size(78.dp)

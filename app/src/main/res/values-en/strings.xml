@@ -71,6 +71,11 @@
     <string name="cd_piece">Piece</string>
     <string name="back">Back</string>
     <string name="close">Close</string>
+    <string name="crash_title">The app closed because of an error</string>
+    <string name="crash_body">Error details were kept so the problem can be fixed. Use "Send error report" to share them with the developer.</string>
+    <string name="crash_share">Send error report</string>
+    <string name="crash_continue">Continue</string>
+    <string name="crash_subject">Pars Ludo error report</string>
     <string name="saved_game_restored">Saved game resumed</string>
 
     <string name="menu_title">Pars Ludo</string>

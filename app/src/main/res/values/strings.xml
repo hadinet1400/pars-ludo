@@ -71,6 +71,11 @@
     <string name="cd_piece">مهره</string>
     <string name="back">بازگشت</string>
     <string name="close">بستن</string>
+    <string name="crash_title">برنامه با خطا بسته شد</string>
+    <string name="crash_body">جزئیات خطا برای رفع مشکل نگه داشته شده است. با دکمهٔ «ارسال گزارش خطا» می‌توانی آن را برای سازنده بفرستی.</string>
+    <string name="crash_share">ارسال گزارش خطا</string>
+    <string name="crash_continue">ادامه</string>
+    <string name="crash_subject">گزارش خطا منچ پارس</string>
     <string name="saved_game_restored">بازی ذخیره‌شده ادامه یافت</string>
 
     <string name="menu_title">منچ پارس</string>
